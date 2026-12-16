@@ -1,0 +1,209 @@
+/* 9 Fills 디자인 시안(2026-12-15). 기본(Original)은 index.html 그대로이고, 여기 규칙은 body 의 시안 클래스가 있을 때만 작동한다.
+   (완성 문구 색 위계는 가독성 요청이라 기본에도 적용.) 시안 고르기: ?fxlab 조절판 또는 주소 옵션(design.js). */
+
+@property --sweep { syntax:'<number>'; inherits:true; initial-value:-1; }
+
+/* ── 완성 문구 색 위계(사용자 요청 6): 작품명 아이보리 > 기록 웜그레이 > 새 그림 샴페인 골드 · 튜토리얼 중간 밝기 보조색 ── */
+body { --t-name:#2a2620; --t-meta:#7a7368; --t-dex:#946d17; --t-tut:#5f584d; --t-best:#946d17; }
+body.dark { --t-name:#f3ead8; --t-meta:#b8b0a3; --t-dex:#ead29a; --t-tut:#d2c9b9; --t-best:#ead29a; }
+body #msg.win .art-name { color:var(--t-name); }
+body #msg.win .art-meta { color:var(--t-meta); }
+body #msg.win small { font-size:13px; font-weight:600; }
+body #msg.win small.n-dex { color:var(--t-dex); }
+body #msg.win small.n-tut { color:var(--t-tut); font-weight:500; }
+body #msg.win small.n-best, body #msg.win small.n-course, body #msg.win small.n-chapter { color:var(--t-best); font-weight:500; }
+
+/* ── 완성 그림 시안 B~G: 칠한 칸 위 '그림 색 층'(.fx-pic.glasspx)에 재질을 살린 색 타일. --pic 그림 색, --j 칸마다 -1~1 ──
+   공통 변수: --S 반사광 · --D 입체감 · --I 내부 발광 · --O 외부 발광 · --J 명도 편차(조절판이 --d-* 로 덮어씀) */
+.cell > i.fx-pic.glasspx { inset:0; overflow:hidden; }
+.glasspx { --S:var(--d-sheen, .85); --D:var(--d-depth, .7); --I:var(--d-inner, .25); --O:var(--d-outer, 0); --J:var(--d-jitter, 2%);
+  --c:color-mix(in srgb, color-mix(in srgb, var(--pic), white calc(max(var(--j, 0), 0) * var(--J))), black calc(max(var(--j, 0) * -1, 0) * var(--J))); }
+/* B Colored Glass: 지금 유리 타일 그대로(왼쪽 위 반사광 · 아래 두께 음영 · 간격·둥근 모서리) 색만 그림 색 유리로 */
+.pic-B, .pic-F {
+  background:
+    radial-gradient(120% 90% at 26% 16%, rgba(255,255,255,calc(.85 * var(--S))) 0%, rgba(255,255,255,calc(.28 * var(--S))) 20%, rgba(255,255,255,0) 42%),
+    radial-gradient(circle at 50% 62%, color-mix(in srgb, color-mix(in srgb, var(--c) 45%, white) calc(var(--I) * 100%), transparent) 0%, transparent 62%),
+    linear-gradient(165deg, color-mix(in srgb, var(--c) 70%, white) 0%, var(--c) 52%, color-mix(in srgb, var(--c) 70%, black) 100%);
+  box-shadow: inset 0 -3px 6px color-mix(in srgb, black calc(var(--D) * 45%), transparent), inset 0 1px 1px rgba(255,255,255,calc(.75 * var(--S))),
+    0 4px 10px color-mix(in srgb, black calc(var(--D) * 40%), transparent); }
+/* C Stained Glass: 간격 1.5px·모서리 3px, 아주 얇고 어두운 납선, 안에서 빛이 투과하는 느낌 */
+.pic-C { --S:var(--d-sheen, .45); --I:var(--d-inner, .55); --J:var(--d-jitter, 3%);
+  background:
+    radial-gradient(120% 90% at 26% 16%, rgba(255,255,255,calc(.5 * var(--S))) 0%, rgba(255,255,255,0) 38%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, color-mix(in srgb, var(--c) 50%, white) calc(var(--I) * 100%), transparent) 0%, transparent 70%),
+    radial-gradient(circle at 50% 50%, var(--c) 40%, color-mix(in srgb, var(--c) 72%, black) 100%);
+  box-shadow: 0 0 0 1px rgba(20,16,12,.88), inset 0 0 0 1px rgba(255,255,255,calc(.18 * var(--S))); }
+/* D Crystal Mosaic: 가장자리 베벨과 굴절 하이라이트, 가운데는 맑게, 칸마다 빛 받는 정도가 조금씩 다름 */
+.pic-D { --S:var(--d-sheen, .8); --J:var(--d-jitter, 4%); --I:var(--d-inner, .35);
+  background:
+    linear-gradient(135deg, rgba(255,255,255,calc(.7 * var(--S))) 0 7%, rgba(255,255,255,0) 16%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, color-mix(in srgb, var(--c) 55%, white) calc(var(--I) * 100%), transparent) 0%, transparent 52%),
+    linear-gradient(135deg, color-mix(in srgb, var(--c) 62%, white) 0%, var(--c) 38%, var(--c) 62%, color-mix(in srgb, var(--c) 72%, black) 100%);
+  box-shadow: inset 2px 2px 0 rgba(255,255,255,calc(.5 * var(--S))), inset -2px -2px 0 color-mix(in srgb, black calc(var(--D) * 32%), transparent),
+    inset 0 0 0 1px rgba(255,255,255,.22), 0 3px 7px color-mix(in srgb, black calc(var(--D) * 30%), transparent); }
+/* E Ceramic Mosaic: 은은한 유약 — 유리보다 넓고 부드러운 반사광, 차분한 색, 수공예 같은 미세한 명도 차이 */
+.pic-E { --S:var(--d-sheen, .55); --J:var(--d-jitter, 4%);
+  --c2:color-mix(in srgb, var(--c) 84%, #cdbfa6);
+  background:
+    radial-gradient(ellipse 95% 75% at 34% 24%, rgba(255,255,255,calc(.48 * var(--S))) 0%, rgba(255,255,255,0) 62%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c2) 88%, #fff6e8) 0%, color-mix(in srgb, var(--c2) 90%, #3a2a1a) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 -2px 3px color-mix(in srgb, black calc(var(--D) * 22%), transparent),
+    0 2px 4px color-mix(in srgb, black calc(var(--D) * 30%), transparent); }
+/* F Luminous Glass: B + 안에서 은은한 빛, 그림 바깥 테두리 칸에서만 살짝 번지는 빛(칸 사이에 뭉치지 않게) */
+.pic-F { --I:var(--d-inner, .6); --O:var(--d-outer, .9); }
+.pic-F.pic-edge { box-shadow: inset 0 -3px 6px color-mix(in srgb, black calc(var(--D) * 40%), transparent), inset 0 1px 1px rgba(255,255,255,calc(.75 * var(--S))),
+    0 0 calc(16px * var(--O)) color-mix(in srgb, var(--pic) calc(var(--O) * 75%), transparent); }
+/* G Gallery Glass(제안): 판유리를 맞대 붙인 한 장의 작품 — 간격 2px·모서리 4px, 작품 전체가 왼쪽 위 한 광원을 받아
+   위·왼쪽은 밝고 아래·오른쪽은 어두워지는 하나의 명암, 칸마다 얇은 베벨만 */
+.pic-G { --S:var(--d-sheen, .6); --J:var(--d-jitter, 2.5%);
+  --g:color-mix(in srgb, color-mix(in srgb, var(--c), white calc((1 - var(--pp, .5)) * 26%)), black calc(var(--pp, .5) * 20%));
+  background:
+    linear-gradient(160deg, rgba(255,255,255,calc(.32 * var(--S))) 0%, rgba(255,255,255,0) 45%),
+    linear-gradient(180deg, color-mix(in srgb, var(--g) 90%, white) 0%, var(--g) 60%, color-mix(in srgb, var(--g) 88%, black) 100%);
+  box-shadow: inset 1px 1px 0 rgba(255,255,255,calc(.4 * var(--S))), inset -1px -1px 0 color-mix(in srgb, black calc(var(--D) * 25%), transparent),
+    0 2px 6px color-mix(in srgb, black calc(var(--D) * 22%), transparent); }
+/* 완성 애니메이션 B: 마지막 칸에서 번지는 빛 */
+.cell > i.fx-bloom { position:absolute; inset:-35%; border-radius:50%; z-index:3; pointer-events:none; opacity:0;
+  background:radial-gradient(circle, color-mix(in srgb, var(--pic) 35%, white) 0%, color-mix(in srgb, var(--pic) 45%, transparent) 32%, transparent 68%); }
+/* 완성 애니메이션 C: 작품 전체를 지나가는 하나의 사선 반사광 — 칸마다 같은 광원 위치(--pp)를 기준으로 이어지게 */
+.board.sweeping .glasspx::after { content:''; position:absolute; inset:-100%; pointer-events:none;
+  background:linear-gradient(135deg, rgba(255,255,255,0) 44%, rgba(255,255,255,.5) 49%, rgba(255,255,255,.72) 50%, rgba(255,255,255,.5) 51%, rgba(255,255,255,0) 56%);
+  --dd:calc((var(--pp, .5) - var(--sweep)) * var(--wn, 10));
+  transform:translate(calc(var(--dd) * 16.667%), calc(var(--dd) * 16.667%)); }
+
+/* ── 힌트 시안 B~E(실제 오류만 빨강 — .hw 는 그대로). --H 강조 강도. 행동할 칸(.ht)은 점멸 대신 1.8초 숨쉬기.
+   숫자 칸(.hc/.hc2)은 '.board' 를 더해 우선순위를 올린다 — 숫자 칸이 아직 안 정한 칸이라 .hr 도 붙으면 뒤의 .hr 규칙이 덮어써 기준 숫자가 안 보이던 문제 ── */
+body { --H:var(--d-hint, 1); }
+body.hint-B .board .cell.hc, body.hint-D .board .cell.hc { box-shadow:inset 0 0 0 3px rgba(222,158,58,calc(.95 * var(--H))), inset 0 0 12px rgba(222,158,58,calc(.35 * var(--H))) !important; }
+body.hint-B .board .cell.hc2, body.hint-D .board .cell.hc2 { box-shadow:inset 0 0 0 3px rgba(92,142,212,calc(.9 * var(--H))) !important; outline:2px dashed rgba(92,142,212,calc(.75 * var(--H))); outline-offset:-7px; }
+body.hint-B .cell.hr, body.hint-D .cell.hr { box-shadow:inset 0 0 0 1.5px rgba(222,158,58,calc(.6 * var(--H))) !important; }
+body.hint-B .cell.ho, body.hint-D .cell.ho { box-shadow:inset 0 0 0 2px rgba(92,142,212,calc(.6 * var(--H))), inset 0 0 0 40px rgba(92,142,212,calc(.08 * var(--H))) !important; }
+body.hint-B .cell.ht, body.hint-D .cell.ht { animation:hb-amber 1.8s ease-in-out infinite !important; }
+/* 힌트 시안 B~E 의 오류 칸: 두꺼운 빨강·흔들림 대신 차분한 벽돌색 얇은 테두리 */
+body.hint-B .cell.hw, body.hint-C .cell.hw, body.hint-D .cell.hw, body.hint-E .cell.hw { box-shadow:inset 0 0 0 2.5px rgba(192,74,52,.92), inset 0 0 10px rgba(192,74,52,.22) !important; animation:none !important; }
+@keyframes hb-amber { 0%, 100% { box-shadow:inset 0 0 0 2px rgba(222,158,58,calc(.45 * var(--H))), inset 0 0 10px rgba(255,196,100,calc(.18 * var(--H))); }
+  50% { box-shadow:inset 0 0 0 2px rgba(222,158,58,calc(.95 * var(--H))), inset 0 0 18px rgba(255,196,100,calc(.5 * var(--H))); } }
+/* D Spotlight: 관련 없는 칸을 살짝 어둡게 */
+body.hint-D .board.hinting .cell:not(.hc):not(.hc2):not(.hr):not(.ho):not(.ht):not(.hw) { opacity:calc(1 - .5 * var(--H)); transition:opacity .45s; }
+/* C Champagne: 샴페인 골드의 가는 테두리 + 부드러운 호흡 */
+body.hint-C .board .cell.hc { box-shadow:inset 0 0 0 2.5px rgba(214,190,138,calc(.95 * var(--H))) !important; animation:hb-champ-ring 1.9s ease-in-out infinite; }
+body.hint-C .board .cell.hc2 { box-shadow:inset 0 0 0 2.5px rgba(140,165,196,calc(.9 * var(--H))) !important; outline:1.5px dashed rgba(140,165,196,calc(.8 * var(--H))); outline-offset:-6px; }
+body.hint-C .cell.hr { box-shadow:inset 0 0 0 1px rgba(214,190,138,calc(.65 * var(--H))) !important; }
+body.hint-C .cell.ho { box-shadow:inset 0 0 0 1.5px rgba(140,165,196,calc(.7 * var(--H))) !important; }
+body.hint-C .cell.ht { animation:hb-champ 1.9s ease-in-out infinite !important; }
+@keyframes hb-champ { 0%, 100% { box-shadow:inset 0 0 0 1.5px rgba(214,190,138,calc(.5 * var(--H))), inset 0 0 0 40px rgba(214,190,138,calc(.08 * var(--H))); }
+  50% { box-shadow:inset 0 0 0 1.5px rgba(214,190,138,calc(.95 * var(--H))), inset 0 0 0 40px rgba(214,190,138,calc(.26 * var(--H))); } }
+@keyframes hb-champ-ring { 50% { filter:brightness(1.08); } }
+/* E Glass Outline: 유리 가장자리처럼 빛나는 얇은 이중 테두리 + 미세한 반사광 */
+body.hint-E .board .cell.hc { box-shadow:inset 0 0 0 1px rgba(255,255,255,calc(.85 * var(--H))), inset 0 0 0 3px rgba(222,184,110,calc(.9 * var(--H))), inset 3px 3px 7px rgba(255,255,255,calc(.3 * var(--H))) !important; }
+body.hint-E .board .cell.hc2 { box-shadow:inset 0 0 0 1px rgba(255,255,255,calc(.85 * var(--H))), inset 0 0 0 3px rgba(120,160,214,calc(.9 * var(--H))) !important; outline:1.5px dashed rgba(120,160,214,calc(.7 * var(--H))); outline-offset:-7px; }
+body.hint-E .cell.hr { box-shadow:inset 0 0 0 1px rgba(255,255,255,calc(.45 * var(--H))), inset 0 0 0 2px rgba(222,184,110,calc(.45 * var(--H))) !important; }
+body.hint-E .cell.ho { box-shadow:inset 0 0 0 1px rgba(255,255,255,calc(.45 * var(--H))), inset 0 0 0 2px rgba(120,160,214,calc(.55 * var(--H))) !important; }
+body.hint-E .cell.ht { animation:hb-glass 1.8s ease-in-out infinite !important; }
+/* 밝은 테마(종이·먹 …): 밝은 칸 위에선 흰 선·옅은 금빛이 안 보여 — 진한 호박 금빛·짙은 파랑 한 줄로(정식 디자인이 E 라 테마 전체에서 보여야 함) */
+body.hint-E:not(.dark) .cell.hr { box-shadow:inset 0 0 0 2px rgba(176,124,36,calc(.85 * var(--H))) !important; }
+body.hint-E:not(.dark) .cell.ho { box-shadow:inset 0 0 0 2px rgba(70,112,176,calc(.8 * var(--H))), inset 0 0 0 40px rgba(70,112,176,calc(.06 * var(--H))) !important; }
+body.hint-E:not(.dark) .board .cell.hc { box-shadow:inset 0 0 0 3px rgba(176,124,36,calc(.95 * var(--H))) !important; }
+body.hint-E:not(.dark) .board .cell.hc2 { box-shadow:inset 0 0 0 3px rgba(70,112,176,calc(.9 * var(--H))) !important; outline-color:rgba(70,112,176,calc(.75 * var(--H))); }
+@keyframes hb-glass { 0%, 100% { box-shadow:inset 0 0 0 1px rgba(255,255,255,calc(.5 * var(--H))), inset 0 0 0 2px rgba(222,184,110,calc(.4 * var(--H))), inset 4px 4px 10px rgba(255,255,255,calc(.1 * var(--H))); }
+  50% { box-shadow:inset 0 0 0 1px rgba(255,255,255,calc(.95 * var(--H))), inset 0 0 0 2px rgba(222,184,110,calc(.85 * var(--H))), inset 4px 4px 12px rgba(255,255,255,calc(.4 * var(--H))); } }
+
+/* ── 그림 도감 컬렉션 시안(B): 작은 공예품 진열 · 누르면 크게 감상 · 새 작품은 처음 한 번만 반짝 ── */
+.dexgrid.shelfgrid { gap:14px; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); }
+.dextile.shelf { position:relative; display:grid; justify-items:center; align-content:center; gap:8px; min-height:118px; padding:14px 8px 10px; border:0; border-radius:14px;
+  background:linear-gradient(180deg, var(--k-float, #fffaf1), color-mix(in srgb, var(--k-float, #fffaf1) 88%, black)); color:var(--k-num, #222); font:inherit; cursor:pointer;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 16px var(--k-shadow, rgba(0,0,0,.12)); }
+.dextile.shelf.locked { cursor:default; opacity:.75; }
+.dextile.shelf .dn { font-size:12px; color:var(--k-sub, #777); letter-spacing:.2px; }
+.dextile.shelf .pic { display:grid; gap:1px; }
+.dexjump { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.dexjump button { border:0; border-radius:999px; padding:8px 14px; font-size:13px; font-weight:600; background:var(--k-float, #fff); color:var(--k-num, #222); cursor:pointer; }
+.pkthumb { width:76px; height:76px; display:block; margin:0 auto; } /* 그림 묶음 썸네일(캔버스 한 장) */
+.dextile.shelf .pic i { width:var(--px); height:var(--px); border-radius:1.5px; background:transparent; }
+.dexview .dv-pic .pic i:not(.glasspx) { background:transparent; }
+/* 썸네일은 재질을 단순하게(그라데이션만) */
+.dextile .pic i.glasspx { box-shadow:none; background:linear-gradient(160deg, color-mix(in srgb, var(--c) 72%, white), var(--c) 55%, color-mix(in srgb, var(--c) 80%, black)); }
+.dextile.shelf.fresh::after { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; animation:dex-fresh 1.8s ease-out .3s 1 both; }
+@keyframes dex-fresh { 0% { box-shadow:0 0 0 0 rgba(234,210,154,0); } 30% { box-shadow:0 0 0 2px rgba(234,210,154,.85), 0 0 20px rgba(234,210,154,.45); } 100% { box-shadow:0 0 0 1px rgba(234,210,154,0), 0 0 0 rgba(234,210,154,0); } }
+dialog.dexview { border:0; border-radius:20px; padding:22px 24px 18px; background:var(--k-float, #fffaf1); color:var(--k-num, #222); box-shadow:0 14px 50px rgba(0,0,0,.35); text-align:center; }
+dialog.dexview::backdrop { background:rgba(12,10,8,.55); }
+.dexview .dv-pic { display:grid; place-items:center; margin:4px auto 14px; }
+.dexview .dv-pic .pic { display:grid; gap:2px; }
+.dexview .dv-pic .pic i { width:var(--px); height:var(--px); border-radius:3px; position:relative; }
+.dexview .dv-name { font-size:20px; font-weight:700; color:var(--t-name); }
+.dexview .dv-meta { font-size:13px; color:var(--t-meta); margin-top:2px; }
+.dexview .dv-close { margin-top:14px; padding:8px 18px; border-radius:99px; background:var(--k-fill, #333); color:var(--k-fill-num, #fff); font-size:14px; font-weight:600; border:0; }
+
+/* ── 숫자 타이포그래피 시안(numlab 일 때만): 숫자 전용 폰트(fonts/, 0~9 만) · 재질 A~G · 색 · 크기·굵기·위치 ── */
+@font-face { font-family:'n-nunito'; src:url(fonts/nunito.woff2) format('woff2'); font-weight:200 1000; font-display:swap; }
+body.nf-nunito { --num-font:'n-nunito'; --num-w0:700; }
+@font-face { font-family:'n-quicksand'; src:url(fonts/quicksand.woff2) format('woff2'); font-weight:300 700; font-display:swap; }
+body.nf-quicksand { --num-font:'n-quicksand'; --num-w0:600; }
+@font-face { font-family:'n-dmsans'; src:url(fonts/dmsans.woff2) format('woff2'); font-weight:100 1000; font-display:swap; }
+body.nf-dmsans { --num-font:'n-dmsans'; --num-w0:600; }
+@font-face { font-family:'n-outfit'; src:url(fonts/outfit.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
+body.nf-outfit { --num-font:'n-outfit'; --num-w0:500; }
+@font-face { font-family:'n-manrope'; src:url(fonts/manrope.woff2) format('woff2'); font-weight:200 800; font-display:swap; }
+body.nf-manrope { --num-font:'n-manrope'; --num-w0:600; }
+@font-face { font-family:'n-fredoka'; src:url(fonts/fredoka.woff2) format('woff2'); font-weight:300 700; font-display:swap; }
+body.nf-fredoka { --num-font:'n-fredoka'; --num-w0:500; }
+@font-face { font-family:'n-jost'; src:url(fonts/jost.woff2) format('woff2'); font-weight:100 900; font-display:swap; }
+body.nf-jost { --num-font:'n-jost'; --num-w0:500; }
+body.numlab:not(.nscope-all) .board .cell.f > span, body.numlab.nscope-all .board .cell > span { font-family:var(--num-font, inherit); font-weight:var(--num-weight, var(--num-w0, 500)); font-size:calc(var(--cell) * var(--num-size, .4)); line-height:1;
+  transform:translateY(var(--num-y, 0%)); }
+body.numlab .board .cell.f > span { color:var(--num-color, var(--k-fill-num)); }
+/* 숫자 색 시안은 크림처럼 밝게 칠한 칸용(짙은 갈색 계열) — 칠한 칸이 어두운 테마(종이·먹·숲 …)에선 테마 숫자색으로 */
+body.numlab:not(.light-fill) .board { --num-color:var(--k-fill-num); }
+/* 숫자 조건 충족: 작아지며 흐려지는 전환을 천천히 부드럽게(전환은 !important 규칙보다 우선) */
+body.numlab .board .cell > span { transition:opacity .48s cubic-bezier(.22,.7,.3,1) .04s, transform .48s cubic-bezier(.22,.7,.3,1) .04s, color .3s ease; }
+body.numlab.nscope-all .board .cell:not(.f) > span { --num-color:var(--k-num); }
+body.numlab .board:not(.won) .cell.done > span { opacity:calc(1 - var(--num-fade, .55)) !important; transform:translateY(var(--num-y, 0%)) scale(var(--num-done, .85)) !important; }
+body.numlab .board .cell.bad > span { color:#e3846c !important; -webkit-text-fill-color:#e3846c !important; background:none !important; filter:none !important; text-shadow:none !important; opacity:1; }
+body.numlab .board .cell.f.bad > span { color:#b0412b !important; -webkit-text-fill-color:#b0412b !important; }
+/* B Engraved: 음각 — 아래쪽 밝은 경계 + 위쪽 어두운 음영 */
+body.numlab.ns-B:not(.nscope-all) .board .cell.f > span, body.numlab.ns-B.nscope-all .board .cell > span { text-shadow:0 var(--num-depth, 1px) 0 rgba(255,255,255,calc(.6 * var(--num-sheen, 1))), 0 calc(var(--num-depth, 1px) * -1) 0 rgba(0,0,0,calc(.3 * var(--num-shadow, 1))); }
+/* C Embossed: 양각 — 왼쪽 위 빛, 오른쪽 아래 그림자 */
+body.numlab.ns-C:not(.nscope-all) .board .cell.f > span, body.numlab.ns-C.nscope-all .board .cell > span { text-shadow:calc(var(--num-depth, 1px) * -1) calc(var(--num-depth, 1px) * -1) 0 rgba(255,255,255,calc(.55 * var(--num-sheen, 1))), var(--num-depth, 1px) var(--num-depth, 1px) calc(var(--num-depth, 1px) * 1.6) rgba(0,0,0,calc(.32 * var(--num-shadow, 1))); }
+/* D Frosted: 샌드블라스트로 새긴 듯 부드럽고 불투명한 우윳빛 */
+body.numlab.ns-D:not(.nscope-all) .board .cell.f > span, body.numlab.ns-D.nscope-all .board .cell > span { color:color-mix(in srgb, var(--num-color, var(--k-fill-num)) 74%, rgba(255,255,255,.75)); text-shadow:0 0 1px rgba(255,255,255,calc(.8 * var(--num-sheen, 1))), 0 0 4px rgba(255,255,255,calc(.45 * var(--num-sheen, 1))), 0 1px 1px rgba(0,0,0,calc(.12 * var(--num-shadow, 1))); }
+/* E Ink: 짙은 갈색 잉크로 찍은 듯(살짝 번짐) */
+body.numlab.ns-E:not(.nscope-all) .board .cell.f > span, body.numlab.ns-E.nscope-all .board .cell > span { color:var(--num-color, #3b2b1e); text-shadow:0 0 .7px color-mix(in srgb, var(--num-color, #3b2b1e) 70%, transparent); }
+/* F Metallic: 샴페인 브론즈, 과하지 않은 금속 결 */
+body.numlab.ns-F:not(.nscope-all) .board .cell.f > span, body.numlab.ns-F.nscope-all .board .cell > span { background:linear-gradient(180deg, #bc9d70 0%, #8d6f49 46%, #614a32 54%, #a0815a 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 1px 0 rgba(255,255,255,calc(.45 * var(--num-sheen, 1)))); }
+/* G Inner Glass: 유리 속 숫자 — 표면 반사광이 숫자 위를 지나가도록 숫자를 빛 층 아래로 */
+body.numlab.ns-G:not(.nscope-all) .board .cell.f > span, body.numlab.ns-G.nscope-all .board .cell > span { background:linear-gradient(115deg, var(--num-color, #2b2620) 0 36%, color-mix(in srgb, var(--num-color, #2b2620) 35%, white) 48%, var(--num-color, #2b2620) 60% 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; opacity:.86; z-index:0; filter:drop-shadow(0 1px 0 rgba(255,255,255,calc(.4 * var(--num-sheen, 1)))); }
+/* 작은 칸(30px 미만)에선 재질 효과를 끄고 평면으로(가독성 우선) */
+body.numlab .board.tiny .cell > span { text-shadow:none !important; filter:none !important; background:none !important; -webkit-text-fill-color:currentColor !important; opacity:1; }
+body.numlab .board.tiny:not(.won) .cell.done > span { opacity:calc(1 - var(--num-fade, .55)); }
+
+/* ── 숫자 견본(?fxlab): 0~9 × 네 상태 ── */
+.specimen { display:grid; gap:8px; width:max-content; margin:22px auto 10px; padding:12px 14px; border-radius:16px; background:color-mix(in srgb, var(--k-float, #fff) 70%, transparent); }
+.sp-row { display:flex; align-items:center; gap:10px; }
+.sp-label { width:62px; font-size:11px; color:var(--k-sub, #777); }
+body .board.sp-board { --cell:40px; }
+@media (max-width: 600px) { body .board.sp-board { --cell:26px; gap:3px; } .sp-label { width:40px; font-size:10px; } .specimen { padding:10px 8px; } }
+
+/* ── 시안 비교 조절판(?fxlab) ── */
+.dlab { position:fixed; left:10px; top:10px; bottom:10px; z-index:70; width:270px; overflow:auto; padding:10px 12px 14px; border-radius:14px;
+  background:rgba(22,20,18,.93); color:#eee; font:12px/1.45 system-ui, sans-serif; box-shadow:0 8px 28px rgba(0,0,0,.4); }
+.dlab[hidden], .dlab-open[hidden] { display:none; }
+.dlab-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+.dlab-head b { font-size:13px; }
+.dlab details { border-top:1px solid rgba(255,255,255,.1); padding:6px 0 4px; }
+.dlab summary { cursor:pointer; font-weight:700; color:#ffd98a; }
+.dlab label { display:block; margin:6px 0 0; }
+.dlab select { display:block; width:100%; margin-top:2px; background:#2b2926; color:#eee; border:1px solid #4a4640; border-radius:6px; padding:3px 4px; font:inherit; }
+.dlab input[type=range] { width:100%; }
+.dlab input[type=color] { width:44px; height:22px; padding:0; border:0; background:none; vertical-align:middle; }
+.dlab output { float:right; color:#ffd98a; }
+.dlab button { margin:4px 4px 0 0; padding:4px 9px; border-radius:7px; background:#3d3a35; color:#fff; font-size:12px; font-weight:600; border:0; cursor:pointer; }
+.dlab-btns { display:flex; flex-wrap:wrap; }
+.dlab-note { color:#c9c1b4; margin:6px 0 0; word-break:break-all; }
+.dlab-fx b { color:#ffd98a; }
+.dlab-open { position:fixed; left:10px; bottom:10px; z-index:70; padding:8px 13px; border-radius:99px; border:0; background:rgba(22,20,18,.9); color:#ffd98a; font:600 12px system-ui, sans-serif; cursor:pointer; }
+@media (min-width: 900px) { body.has-dlab main { margin-left:max(296px, calc(50% - 280px)); } }
+@media (max-width: 899px) { .dlab { top:auto; height:46vh; left:6px; right:6px; width:auto; } }
+
+/* 버튼 없는 터치(?touch=hold|auto): 누르고 있는 칸이 살짝 눌리며 밝아진다 — 길게 누르면(0.26초) 빈칸으로 바뀌는 걸 손끝으로 알 수 있게 */
+.board .cell.pressing { transform:scale(.9); filter:brightness(1.45); transition:transform .22s ease-out, filter .22s ease-out; }
+.board { -webkit-touch-callout:none; }
