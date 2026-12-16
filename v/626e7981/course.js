@@ -15,6 +15,13 @@ export function hardChapter(ch) {
   return { ch, piece, k, big: piece * k };
 }
 
+// 다 찬 숫자의 남은 둘레를 게임이 저절로 비울지. Easy·튜토리얼은 끈다 — '다 찼으니 비우기'가 Easy 추론의 절반(47%)이라 게임이 대신하면 재미도 배움도 반토막.
+// Normal 부터는 켠다 — 핵심인 겹쳐 보기는 그대로 남고 찍는 손품만 준다(Very Hard 손댈 칸 916 → 548). touch: 주소 ?touch= 로 직접 고른 방식이 있으면 그대로
+export function autoEmptyOn(difficulty, { tutorial = false, touch = null } = {}) {
+  if (touch) return touch === 'auto';
+  return !tutorial && difficulty !== 'easy';
+}
+
 // 큰 그림 한 판(2026-12-15): Hard 는 최대 20×20(큰 그림이 더 크면 20×20 으로 줄인 그림), Very Hard 는 20보다 큰 그림만 원래 크기로.
 export const HARD_MAX = 20;
 export const hardWholeSize = ch => Math.min(hardChapter(ch).big, HARD_MAX);

@@ -2,7 +2,7 @@
 import {
   UNKNOWN, FILL, EMPTY, PICTURES, pictureSize, makeMap, neighborhoods, findStep, sweepCells, autoEmpties, mulberry32, computeClues, shuffle,
 } from './mosaic.js';
-import { courseSize, hardChapter, migrateCleared, finishPiece, sameGame, packWhole, unpackWhole, veryHardChapter } from './course.js';
+import { courseSize, hardChapter, migrateCleared, finishPiece, sameGame, packWhole, unpackWhole, veryHardChapter, autoEmptyOn } from './course.js';
 import { patternName } from './names.js';
 import { dailySpec, shareText } from './daily.js';
 import { chapterArt, BIG_PICTURES } from './bigpics.js';
@@ -32,7 +32,10 @@ const PIECES = params.has('pieces');
 //  hold = 톡 = 칠하기(한 번 더 = 빈칸), 길게 = 빈칸(그대로 끌면 이어서), 다 찬 숫자를 길게 = 남은 둘레를 한 번에 빈칸으로. 자동 빈칸 없음
 //  pen  = 아래 버튼으로 도구를 고르고 누르기(예전 방식)
 const PHONE = matchMedia('(pointer: coarse)').matches;
-const TOUCH = ['auto', 'hold', 'pen'].includes(params.get('touch')) ? params.get('touch') : 'auto';
+const TOUCH_PARAM = ['auto', 'hold', 'pen'].includes(params.get('touch')) ? params.get('touch') : null;
+const TOUCH = TOUCH_PARAM || 'auto';
+// 지금 판에서 자동 빈칸을 쓰는지 — Easy·튜토리얼은 끔(2026-12-16 사용자, course.js autoEmptyOn)
+const autoOn = () => !!cur && autoEmptyOn(cur.difficulty, { tutorial: cur.tutorial, touch: TOUCH_PARAM });
 // 한 판의 바깥 바탕 빼기: 판 테두리와 이어지고 그림에서 LOCK 칸 이상 떨어진 바탕은 처음부터 빈칸으로 판에서 뺀다(점 격자 없이 비우고 남은 판에 외곽선).
 // 사용자: 큰 그림 가장자리에 0 이 너무 많다 — 안쪽 0 은 살리고 가장자리 0 만. 3 = 그림 둘레 0 한 겹은 남김(기본) · 2 = 바깥 0 전부 · 0 = 빼지 않음
 const LOCK = params.has('lock') ? Math.max(0, Math.min(6, Number(params.get('lock')) || 0)) : 3;
@@ -224,8 +227,9 @@ function onMap(map) {
     state: map.start ? map.start.slice() : new Array(n).fill(UNKNOWN), given: new Set(map.given || []), locked: new Set(map.locked || []),
     history: [], hint: null, hints: 0, t0: 0, tEnd: 0, won: false, auto: new Set(),
   };
-  g.help = (PHONE || TOUCH === 'auto') && !cur.tutorial && helpSeen < 3;
-  if (g.help) save(HELP_KEY, ++helpSeen);
+  const way = autoOn() ? 'auto' : TOUCH === 'pen' ? 'pen' : 'hold'; // 자동 빈칸이 있는 판과 없는 판은 안내가 다르니 따로 센다
+  g.help = !cur.tutorial && (helpSeen[way] || 0) < 3 ? (PHONE ? TOUCH_HELP : MOUSE_HELP)[way] : '';
+  if (g.help) { helpSeen[way] = (helpSeen[way] || 0) + 1; save(HELP_KEY, helpSeen); }
   buildBoard();
   if (cur.whole != null) zoom.start(size); else zoom.stop();
   titleEl.textContent = `${size}×${size} · ${DIFFS[cur.difficulty]} · 무슨 그림일까?`;
@@ -364,7 +368,7 @@ function update({ fxFrom = null } = {}) {
   msgEl.className = '';
   if (h.text) msgEl.textContent = h.text;
   else if (anyBad) msgEl.textContent = '빨간 숫자는 지금 칠한 대로는 맞출 수 없어.';
-  else if (!g.t0) msgEl.textContent = g.help ? (PHONE ? TOUCH_HELP[TOUCH] : '숫자만큼 다 칠하면 남은 둘레는 저절로 빈칸이 돼. 오른쪽 클릭은 직접 빈칸.')
+  else if (!g.t0) msgEl.textContent = g.help ? g.help
     : g.locked.size ? `가장자리의 빈 바탕 ${g.locked.size}칸은 판에서 뺐어. 테두리 안만 풀면 돼.`
     : g.given.size ? `처음부터 정해 둔 칸 ${g.given.size}개는 바꿀 수 없어.`
     : firstTimer() ? '0이나 큰 숫자부터 보면 쉬워.' : '숫자를 보고 칠할 칸을 찾아 봐.';
@@ -396,6 +400,7 @@ boardEl.addEventListener('pointerdown', e => {
   const from = stateAt(i);
   let paint;
   if (e.pointerType !== 'mouse' && TOUCH !== 'pen') { startPress(i, e); return; }
+  if (e.button === 2 && sweepAt(i)) return; // 다 찬 숫자를 오른쪽 클릭 = 남은 둘레를 한 번에
   if (e.button === 2) paint = from === EMPTY ? UNKNOWN : EMPTY;
   else if (e.pointerType === 'mouse') paint = NEXT[from];
   else {
@@ -415,13 +420,19 @@ function beginDrag(i, from, paint) {
 //    (누르자마자 칠하지 않으니 두 손가락으로 확대할 때 잘못 칠해지지도 않는다)
 const TOUCH_HELP = {
   hold: '톡 누르면 칠하기, 길게 누르면 빈칸. 다 찬 숫자를 길게 누르면 남은 둘레가 한 번에 빈칸이 돼.',
-  auto: '톡 누르면 칠하기. 숫자만큼 다 칠하면 남은 둘레는 저절로 빈칸이 돼. 길게 누르면 직접 빈칸.',
+  auto: '톡 누르면 칠하기. Normal부터는 숫자만큼 다 칠하면 남은 둘레가 저절로 빈칸이 돼. 길게 누르면 직접 빈칸.',
   pen: "아래에서 '칠하기'나 '빈칸'을 고르고 눌러.",
 };
 // 조작 안내는 처음 세 판에서만(그다음부터는 평소 문구) — 규칙 창(?)에는 늘 있다
-const HELP_KEY = 'mosaic.touchHelp';
-let helpSeen = Number(load(HELP_KEY, 0)) || 0;
-if (params.has('touch')) { $('#touchHelp').textContent = TOUCH_HELP[TOUCH]; $('#autoHelp').hidden = TOUCH !== 'auto'; }
+const MOUSE_HELP = {
+  hold: '왼쪽 클릭은 칠하기, 오른쪽 클릭은 빈칸. 다 찬 숫자를 오른쪽 클릭하면 남은 둘레가 한 번에 빈칸이 돼.',
+  auto: 'Normal부터는 숫자만큼 다 칠하면 남은 둘레가 저절로 빈칸이 돼. 오른쪽 클릭은 직접 빈칸.',
+};
+MOUSE_HELP.pen = MOUSE_HELP.hold;
+const HELP_KEY = 'mosaic.inputHelp';
+let helpSeen = load(HELP_KEY, {});
+if (!helpSeen || typeof helpSeen !== 'object') helpSeen = {};
+if (TOUCH_PARAM) { $('#touchHelp').textContent = TOUCH_HELP[TOUCH]; $('#autoHelp').hidden = TOUCH !== 'auto'; }
 const HOLD_MS = 260;
 let press = null; // { i, x, y, timer }
 function startPress(i, e) {
@@ -445,14 +456,20 @@ function holdPress() {
   const p = dropPress();
   if (!p || !g || g.won) return;
   if (navigator.vibrate) navigator.vibrate(12);
-  const from = stateAt(p.i), sweep = sweepCells(p.i, g.map.clues, g.nb, baseState());
-  if (!sweep.length) { beginDrag(p.i, from, from === EMPTY ? UNKNOWN : EMPTY); return; }
+  const from = stateAt(p.i);
+  if (!sweepAt(p.i)) beginDrag(p.i, from, from === EMPTY ? UNKNOWN : EMPTY);
+}
+// 다 찬 숫자의 남은 둘레를 한 번에 빈칸으로(길게 누르기·오른쪽 클릭). 할 게 없으면 false
+function sweepAt(i) {
+  const sweep = sweepCells(i, g.map.clues, g.nb, g.state);
+  if (!sweep.length) return false;
   g.history.push(snapshot());
-  drag = { from: UNKNOWN, paint: EMPTY, changed: true, first: p.i, last: p.i, count: sweep.length }; // 그대로 끌면 빈칸이 이어진다
+  drag = { from: UNKNOWN, paint: EMPTY, changed: true, first: i, last: i, count: sweep.length }; // 그대로 끌면 빈칸이 이어진다
   if (!g.t0) g.t0 = Date.now();
   g.hint = null;
   sweep.forEach((j, k) => { g.state[j] = EMPTY; fx.paint(cells[j], { value: EMPTY, drag: k > 0, delay: k * fx.params.dragStagger }); });
-  requestUpdate(p.i);
+  requestUpdate(i);
+  return true;
 }
 
 // 빈칸 자동(?touch=auto): 저절로 표시된 빈칸(g.auto)은 늘 '직접 칠한 것'에서 다시 계산한다 — 되돌리거나 지우면 자동 빈칸도 같이 물러난다
@@ -460,7 +477,7 @@ const stateAt = i => (g.auto.has(i) ? UNKNOWN : g.state[i]); // 자동 빈칸은
 const baseState = () => (g.auto.size ? g.state.map((v, i) => (g.auto.has(i) ? UNKNOWN : v)) : g.state);
 const snapshot = () => baseState().slice();
 function applyAuto(quiet = false) {
-  if (TOUCH !== 'auto' || !g || g.won) return;
+  if (!g || g.won || !autoOn()) return;
   const old = g.auto, base = snapshot(), now = autoEmpties(g.map.clues, g.nb, base);
   for (const i of now) base[i] = EMPTY;
   g.state = base;
@@ -733,9 +750,9 @@ function tutorialGuide() {
   const hint = buildHint(st);
   const how = st.value === FILL
     ? (PHONE ? (TOUCH === 'pen' ? "(아래 '칠하기'를 고르고 눌러)" : '(톡 누르면 칠해져)') : '(칸을 누르면 칠해져)')
-    : (PHONE ? (TOUCH === 'pen' ? "(아래 '빈칸'을 고르고 눌러)" : '(길게 누르면 빈칸 표시)') : '(오른쪽 클릭하면 빈칸 표시)');
+    : (PHONE ? (TOUCH === 'pen' ? "(아래 '빈칸'을 고르고 눌러)" : '(이 숫자를 길게 누르면 한 번에 비워져)') : '(이 숫자를 오른쪽 클릭하면 한 번에 비워져)'); // 빈칸 걸음은 늘 '다 찬 숫자'에서 나온다
   const intro = t.done === 0 ? '숫자는 그 칸과 둘레 8칸, 모두 9칸 중 칠할 칸 수야. '
-    : `${t.done + 1}/${TUTORIAL_STEPS} · ${TOUCH === 'auto' && t.done === 1 ? '다 찬 숫자의 남은 둘레는 저절로 비워져. ' : ''}`;
+    : `${t.done + 1}/${TUTORIAL_STEPS} · ${autoOn() && t.done === 1 ? '다 찬 숫자의 남은 둘레는 저절로 비워져. ' : ''}`;
   hint.text = `${intro}${hint.text} ${how}`;
   g.hint = hint;
 }
